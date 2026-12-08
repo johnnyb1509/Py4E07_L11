@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bán hàng & Chuỗi cung ứng</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script type="module" src="{{ url_for('static', filename='dashboard.js') }}"></script>
+</head>
+<body>
+<header class="hero">
+  <div class="shell">
+    <div class="context"><span class="dot"></span> Dữ liệu mô phỏng <span class="divider"></span> {{ team_name }}</div>
+    <h1>Bán hàng &amp;<br>Chuỗi cung ứng</h1>
+    <p>Theo dõi kết quả bán hàng, dự báo nhu cầu và xác định lượng cần đặt theo từng kho.</p>
+  </div>
+</header>
+<main class="shell">
+  <form id="filters" class="panel filters">
+    <label>Sản phẩm
+      <select name="sku"><option value="all">Tất cả sản phẩm</option>
+        {% for key, name in products %}<option value="{{ key }}">{{ name }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Kho
+      <select name="warehouse"><option value="all">Tất cả kho</option>
+        {% for key, name in warehouses %}<option value="{{ key }}">{{ name }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Kỳ dự báo
+      <select name="horizon">
+        {% for n in horizons %}<option value="{{ n }}" {% if n == 8 %}selected{% endif %}>{{ n }} tuần</option>{% endfor %}
+      </select>
+    </label>
+    <label class="range-label"><span>Kịch bản nhu cầu <output id="uplift-value" for="uplift">0%</output></span>
+      <input id="uplift" type="range" name="uplift" min="-20" max="30" step="5" value="0">
+    </label>
+  </form>
+  <p id="status" class="status" role="status">Đang tải dữ liệu…</p>
+  <noscript><p>Cần bật JavaScript để dùng bộ lọc và biểu đồ.</p></noscript>
+  <div id="results" hidden>
+    <section class="metrics" aria-label="Chỉ số tổng quan">
+      <article class="panel metric"><h2>Doanh thu</h2><strong id="revenue"></strong><p>12 tuần lịch sử</p></article>
+      <article class="panel metric"><h2>Số lượng đã giao</h2><strong id="fulfilled"></strong><p>12 tuần lịch sử</p></article>
+      <article class="panel metric"><h2>Tỷ lệ đáp ứng</h2><strong id="fill-rate"></strong><p>Đã giao / được đặt</p></article>
+      <article class="panel metric accent"><h2>Nhu cầu dự báo</h2><strong id="forecast-total"></strong><p id="forecast-caption"></p></article>
+    </section>
+    <div class="analytics">
+      <section class="panel chart-panel">
+        <div class="section-head">
+          <div><h2>Nhu cầu theo tuần</h2><p id="period"></p></div>
+          <div class="legend"><span>Đã đặt</span><span>Dự báo</span></div>
+        </div>
+        <div id="chart-frame">
+          <canvas id="chart" aria-hidden="true"></canvas>
+          <div id="tooltip" hidden></div>
+        </div>
+        <details>
+          <summary>Xem số liệu theo tuần</summary>
+          <div class="scroll"><table>
+            <thead><tr><th>Tuần bắt đầu</th><th>Đã đặt</th><th>Đã giao</th><th>Doanh thu (₫)</th><th>Dự báo</th></tr></thead>
+            <tbody id="weekly"></tbody>
+          </table></div>
+        </details>
+      </section>
+      <section class="panel model">
+        <h2>Kiểm định dự báo</h2>
+        <p id="validation-period"></p>
+        <dl>
+          <div><dt>Hồi quy OLS</dt><dd id="model-mae"></dd></div>
+          <div><dt>Trung bình 4 tuần</dt><dd id="baseline-mae"></dd></div>
+        </dl>
+        <p>MAE đo sai số tuyệt đối trung bình theo đơn vị/tuần. Giá trị thấp hơn tốt hơn trên tập kiểm định.</p>
+        <p>Kịch bản chỉ điều chỉnh các tuần tương lai.</p>
+      </section>
+    </div>
+    <section class="panel inventory">
+      <div class="section-head">
+        <div><h2>Đề xuất đặt hàng</h2><p>Nhu cầu trong thời gian chờ + 15% đệm, trừ tồn cuối kỳ.</p></div>
+      </div>
+      <div class="scroll"><table>
+        <thead><tr><th>Sản phẩm</th><th>Kho</th><th>Chờ (tuần)</th><th>Tồn cuối kỳ</th><th>Nhu cầu khi chờ</th><th>Tồn mục tiêu</th><th>Cần đặt</th></tr></thead>
+        <tbody id="inventory"></tbody>
+      </table></div>
+      <p class="fine">Đơn vị là số lượng hàng. Phép tính giả định không có đơn nhập đang về.</p>
+    </section>
+  </div>
+</main>
+</body>
+</html>

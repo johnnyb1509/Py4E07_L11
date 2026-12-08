@@ -1,0 +1,5 @@
+# Thong nhat ky tu xuong dong giua Windows, macOS va Linux
+* text=auto eol=lf
+*.bat text eol=crlf
+*.png binary
+*.jpg binary

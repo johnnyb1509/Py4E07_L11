@@ -1,0 +1,10 @@
+# Dat mat khau cho link ngrok.
+# 1) copy ngrok-policy.example.yml ngrok-policy.yml
+# 2) Doi mat khau (8-128 ky tu) trong ngrok-policy.yml. File nay da nam trong .gitignore.
+# 3) ngrok http 5000 --traffic-policy-file ngrok-policy.yml
+on_http_request:
+  - actions:
+      - type: basic-auth
+        config:
+          credentials:
+            - "mindx:CHANGE-ME-123"
